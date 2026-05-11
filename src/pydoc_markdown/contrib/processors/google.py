@@ -125,6 +125,7 @@ class GoogleProcessor(Processor):
         lines = []
         current_lines: t.List[str] = []
         in_codeblock = False
+        codeblock_base_indent = 0
         keyword = None
 
         def _commit():
@@ -135,15 +136,28 @@ class GoogleProcessor(Processor):
             current_lines.clear()
 
         for line in node.docstring.content.split("\n"):
+            # Check for code block markers before stripping
             if line.lstrip().startswith("```"):
+                if not in_codeblock:
+                    # Opening code block - calculate base indentation
+                    codeblock_base_indent = len(line) - len(line.lstrip())
                 in_codeblock = not in_codeblock
-                current_lines.append(line)
+                # For code blocks, use lstrip() to ensure backticks are flush left
+                current_lines.append(line.lstrip())
                 continue
 
             if in_codeblock:
-                current_lines.append(line)
+                # Inside code blocks, remove the base indentation but preserve relative indentation
+                if line.strip():  # Non-empty line
+                    # Remove base indentation, keeping any additional indentation
+                    dedented = line[codeblock_base_indent:] if len(line) >= codeblock_base_indent else line.lstrip()
+                    current_lines.append(dedented)
+                else:
+                    # Empty line - preserve it
+                    current_lines.append("")
                 continue
 
+            # Outside code blocks, strip as before
             line = line.strip()
             if line in self._keywords_map:
                 _commit()
