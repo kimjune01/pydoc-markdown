@@ -149,8 +149,12 @@ class GoogleProcessor(Processor):
             if in_codeblock:
                 # Inside code blocks, remove the base indentation but preserve relative indentation
                 if line.strip():  # Non-empty line
-                    # Remove base indentation, keeping any additional indentation
-                    dedented = line[codeblock_base_indent:] if len(line) >= codeblock_base_indent else line.lstrip()
+                    # Remove base indentation only if line has enough leading whitespace
+                    leading = len(line) - len(line.lstrip())
+                    if leading >= codeblock_base_indent:
+                        dedented = line[codeblock_base_indent:]
+                    else:
+                        dedented = line.lstrip()
                     current_lines.append(dedented)
                 else:
                     # Empty line - preserve it
