@@ -98,10 +98,10 @@ def test_google_processor(processor=None):
 
   **Examples**:
 
-    ```
-    print("Hello World")
-    ```
-  
+  ```
+  print("Hello World")
+  ```
+
   **Returns**:
 
   - `any` - Something funny.
